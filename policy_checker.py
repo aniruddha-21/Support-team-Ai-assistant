@@ -1,13 +1,4 @@
-#!/usr/bin/env python3
-"""A small, dependency-free policy-grounding checker.
-
-It deliberately uses transparent lexical rules, not a language model.  Each
-answer sentence (or bullet) is treated as a claim and compared with the most
-similar policy sentence.
-"""
-
 from __future__ import annotations
-
 import argparse
 import json
 import re
@@ -42,7 +33,6 @@ def _sentences(text: str) -> list[str]:
 
 
 def _words(text: str) -> set[str]:
-    # A tiny suffix normalizer makes 'returned' and 'return' comparable.
     words = re.findall(r"[a-z0-9']+", text.lower())
     normalized = set()
     for word in words:
@@ -61,8 +51,6 @@ def _similarity(left: str, right: str) -> float:
     left_words, right_words = _words(left), _words(right)
     if not left_words or not right_words:
         return 0.0
-    # Coverage of the claim is more useful here than ordinary Jaccard: policy
-    # sentences often contain constraints a short customer-facing claim omits.
     return len(left_words & right_words) / len(left_words)
 
 
